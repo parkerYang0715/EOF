@@ -13,10 +13,11 @@ with any tool, e.g. ImageMagick:  magick -delay 8 frames/*.png cavity.gif
 """
 import glob
 import os
+import re
 import sys
 
 from paraview.simple import (ColorBy, GetActiveViewOrCreate, GetColorTransferFunction,
-                             LegacyVTKReader, Render, SaveScreenshot, Show)
+                             Hide, LegacyVTKReader, Render, SaveScreenshot, Show, Text)
 
 pattern = sys.argv[1] if len(sys.argv) > 1 else "lid_driven_cavity_step_*.vtk"
 out = sys.argv[2] if len(sys.argv) > 2 else "cavity.gif"
@@ -29,6 +30,13 @@ view = GetActiveViewOrCreate("RenderView")
 view.ViewSize = [700, 700]
 view.Background = [1, 1, 1]
 
+# One reusable title overlay, updated per frame (like a matplotlib title).
+title = Text()
+title_disp = Show(title, view)
+title_disp.Position = [0.02, 0.93]
+title_disp.FontSize = 28
+title_disp.Color = [0.0, 0.0, 0.0]
+
 frames = []
 for i, vtk in enumerate(files):
     data = LegacyVTKReader(FileNames=[vtk])
@@ -36,12 +44,15 @@ for i, vtk in enumerate(files):
     ColorBy(disp, ("POINTS", "Velocity", "Magnitude"))
     GetColorTransferFunction("Velocity").RescaleTransferFunction(0.0, 0.1)
     disp.SetScalarBarVisibility(view, True)
+    m = re.search(r"step_(\d+)", os.path.basename(vtk))
+    title.Text = "step %d" % int(m.group(1)) if m else os.path.basename(vtk)
     view.ResetCamera()
     Render(view)
     frame = os.path.join("frames", "frame_%04d.png" % i)
     SaveScreenshot(frame, view, ImageResolution=[700, 700])
     frames.append(frame)
     print("wrote", frame, "from", vtk)
+    Hide(data, view)  # next frame replaces this one; title source is reused
 
 try:
     from PIL import Image

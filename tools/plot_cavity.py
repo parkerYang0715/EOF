@@ -3,11 +3,13 @@
 Usage:
     pvpython tools/plot_cavity.py [lid_driven_cavity_step_100000.vtk] [out.png]
 """
+import os
+import re
 import sys
 
 from paraview.simple import (ColorBy, GetActiveViewOrCreate, GetColorTransferFunction,
                              GetScalarBar, LegacyVTKReader, Render, SaveScreenshot,
-                             Show, StreamTracer)
+                             Show, StreamTracer, Text)
 
 vtk = sys.argv[1] if len(sys.argv) > 1 else "lid_driven_cavity_step_100000.vtk"
 out = sys.argv[2] if len(sys.argv) > 2 else "docs/lid_driven_cavity.png"
@@ -38,6 +40,15 @@ tdisp = Show(tracer, view)
 tdisp.ColorArrayName = [None, ""]
 tdisp.DiffuseColor = [0.1, 0.1, 0.1]
 tdisp.LineWidth = 1.0
+
+m = re.search(r"step_(\d+)", os.path.basename(vtk))
+step = int(m.group(1)) if m else 100000
+title = Text()
+title.Text = "Lid-driven cavity, Re=1000, step %d" % step
+title_disp = Show(title, view)
+title_disp.Position = [0.02, 0.93]
+title_disp.FontSize = 28
+title_disp.Color = [0.0, 0.0, 0.0]
 
 view.ResetCamera()
 Render(view)
