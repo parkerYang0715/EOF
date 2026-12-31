@@ -35,7 +35,8 @@ program lbm
         '  u(center)=', u(nx / 2, ny / 2)
     if (output_every > 0 .and. mod(step, output_every) == 0) call write_vtk(step)
   end do
-  call write_vtk(max_steps)
+  if (output_every <= 0 .or. mod(max_steps, output_every) /= 0) &
+    call write_vtk(max_steps)
   write(*, '(A)') 'done'
 
 contains

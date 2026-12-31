@@ -1,0 +1,7 @@
+*.mod
+*.exe
+*.vtk
+*.dat
+!input.dat
+frames/
+__pycache__/

@@ -4,6 +4,13 @@ Modular LBM solver: Navier–Stokes (D2Q9) + Poisson potential (D2Q5) +
 Nernst–Planck concentration (D2Q5). Each physics can be switched on/off
 per case. Paper: https://www.tandfonline.com/doi/abs/10.1080/10407790.2020.1819694
 
+![Lid-driven cavity, velocity magnitude](docs/lid_driven_cavity.png)
+
+*Lid-driven cavity validation: 256×256, Re=1000, velocity magnitude.
+u(center) = −0.00608 matches Ghia et al. (1982). Regenerate with
+`pvpython tools/plot_cavity.py`; animate with `tools/animate_cavity.py`
+(set `output_every = 2000` for smooth frames).*
+
 `EOF_legacy.f90` is the original single-file version, kept permanently as
 reference. New work goes in `src/`.
 
@@ -13,6 +20,7 @@ PowerShell:
 
 ```powershell
 winget install -e --id MSYS2.MSYS2 --accept-source-agreements --accept-package-agreements
+winget install -e --id Kitware.ParaView --accept-source-agreements --accept-package-agreements
 ```
 
 Open **MSYS2 UCRT64**, then:
