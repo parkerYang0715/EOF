@@ -7,9 +7,9 @@ Usage:
     pvpython tools/animate_cavity.py [pattern] [out.gif]
     pvpython tools/animate_cavity.py "lid_driven_cavity_step_*.vtk" cavity.gif
 
-Writes one PNG per frame next to the GIF (frames/); if Pillow is importable
-in pvpython the frames are also assembled into the GIF, otherwise assemble
-with any tool, e.g. ImageMagick:  magick -delay 8 frames/*.png cavity.gif
+Writes one PNG per frame next to the GIF (frames/) and assembles the GIF
+with Pillow (300 ms/frame, suited to ~10 frames). No ImageMagick needed;
+if Pillow is unavailable in pvpython, assemble frames/ with any GIF tool.
 """
 import glob
 import os
@@ -57,7 +57,7 @@ for i, vtk in enumerate(files):
 try:
     from PIL import Image
     imgs = [Image.open(f) for f in frames]
-    imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=80, loop=0)
+    imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=300, loop=0)
     print("wrote", out)
 except ImportError:
-    print("Pillow not in pvpython; assemble frames/ into a GIF externally.")
+    print("Pillow not in pvpython; frames/ written, assemble GIF externally.")
