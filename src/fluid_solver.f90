@@ -11,6 +11,11 @@ module fluid_solver
     1.0_dp/9.0_dp, 1.0_dp/9.0_dp, 1.0_dp/9.0_dp, 1.0_dp/9.0_dp, &
     1.0_dp/36.0_dp, 1.0_dp/36.0_dp, 1.0_dp/36.0_dp, 1.0_dp/36.0_dp]
   real(dp), allocatable :: f(:, :, :), f2(:, :, :)
+  ! Velocity from the distributions, used in collision. Kept separate from
+  ! u/v in common: macro() overwrites u/v at walls with the prescribed wall
+  ! velocity for output/coupling, and feeding that back into feq at wall
+  ! nodes double-drives the flow (lid overshoot, corner blow-up).
+  real(dp), allocatable :: uc(:, :), vc(:, :)
 
 contains
 
@@ -26,6 +31,8 @@ contains
   subroutine fluid_init()
     integer :: i, j, k
     allocate(f(0:8, 0:nx, 0:ny), f2(0:8, 0:nx, 0:ny))
+    allocate(uc(0:nx, 0:ny), vc(0:nx, 0:ny))
+    uc = u; vc = v
     do j = 0, ny
       do i = 0, nx
         do k = 0, 8
@@ -50,7 +57,7 @@ contains
           fy = fy - nondimen_coe2 * (con_p(i, j) - con_n(i, j)) * grad_psi_y(i, j)
         end if
         do k = 0, 8
-          f(k, i, j) = f(k, i, j) + omega_flow * (feq(k, rho(i, j), u(i, j), v(i, j)) &
+          f(k, i, j) = f(k, i, j) + omega_flow * (feq(k, rho(i, j), uc(i, j), vc(i, j)) &
             - f(k, i, j)) + 3.0_dp * w(k) * rho(i, j) * (cx(k) * fx + cy(k) * fy)
         end do
       end do
@@ -103,7 +110,8 @@ contains
       end do
     end do
     !$omp end parallel do
-    ! wall velocities for output / coupling
+    uc = u; vc = v  ! collision velocity: raw macro values, walls included
+    ! wall velocities for output / coupling only (never fed back to feq)
     if (trim(flow_bc_west) /= 'periodic') then; u(0, :) = 0.0_dp; v(0, :) = 0.0_dp; end if
     if (trim(flow_bc_east) /= 'periodic') then; u(nx, :) = 0.0_dp; v(nx, :) = 0.0_dp; end if
     if (trim(flow_bc_south) /= 'periodic') then

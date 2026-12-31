@@ -31,7 +31,8 @@ program lbm
     if (solve_concentration) call concentration_step()
     if (print_every > 0 .and. mod(step, print_every) == 0) &
       write(*, '(A,I0,A,ES12.5,A,ES12.5)') 'step ', step, &
-        '  max|u|=', maxval(abs(u)), '  u(center)=', u(nx / 2, ny / 2)
+        '  max|u| interior=', maxval(abs(u(1:nx - 1, 1:ny - 1))), &
+        '  u(center)=', u(nx / 2, ny / 2)
     if (output_every > 0 .and. mod(step, output_every) == 0) call write_vtk(step)
   end do
   call write_vtk(max_steps)
