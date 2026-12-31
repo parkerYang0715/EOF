@@ -23,7 +23,16 @@ pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-fortran m
 gfortran --version
 ```
 
-Optional: add `C:\msys64\ucrt64\bin` to your User PATH to use gfortran in PowerShell.
+## OpenMP in PowerShell
+
+OpenMP (`libgomp`, above) installs in MSYS2 only. PowerShell just needs PATH:
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path","C:\msys64\ucrt64\bin;"+[Environment]::GetEnvironmentVariable("Path","User"),"User")
+```
+
+Reopen PowerShell, verify `where.exe gfortran` → `C:\msys64\ucrt64\bin\gfortran.exe`,
+then build with `-fopenmp` below.
 
 ## Build & run
 
