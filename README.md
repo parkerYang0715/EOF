@@ -4,7 +4,7 @@ Modular LBM solver: Navier–Stokes (D2Q9) + Poisson potential (D2Q5) +
 Nernst–Planck concentration (D2Q5). Each physics can be switched on/off
 per case. Paper: https://www.tandfonline.com/doi/abs/10.1080/10407790.2020.1819694
 
-![Lid-driven cavity, velocity magnitude](docs/lid_driven_cavity.png)
+![Lid-driven cavity, velocity magnitude](docs/lid_driven_cavity.svg)
 
 *Lid-driven cavity validation: 256×256, Re=1000, velocity magnitude.
 u(center) = −0.00608 matches Ghia et al. (1982). Regenerate with
