@@ -1,0 +1,22 @@
+! Lid-driven cavity. Change Re / nx / ny here, nothing else needed.
+&case
+  case_name = 'lid_driven_cavity'
+  nx = 256
+  ny = 256
+  max_steps = 100000
+  output_every = 50000
+  print_every = 10000
+/
+&physics
+  solve_flow = .true.
+  solve_potential = .false.
+  solve_concentration = .false.
+/
+&flow
+  Re = 1000.0
+  lid_velocity = 0.1
+  flow_bc_west = 'no_slip'
+  flow_bc_east = 'no_slip'
+  flow_bc_south = 'no_slip'
+  flow_bc_north = 'moving_wall'
+/

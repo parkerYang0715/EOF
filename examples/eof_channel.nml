@@ -1,0 +1,55 @@
+! Legacy EOF case (EOF_legacy.f90 + input.dat): all solvers on,
+! periodic in x, no-slip walls, zeta Dirichlet top/bottom.
+&case
+  case_name = 'eof_channel'
+  nx = 10
+  ny = 720
+  max_steps = 9000
+  output_every = 1000
+  print_every = 100
+/
+&physics
+  solve_flow = .true.
+  solve_potential = .true.
+  solve_concentration = .true.
+/
+&flow
+  rho0 = 5.0
+  flow_bc_west = 'periodic'
+  flow_bc_east = 'periodic'
+  flow_bc_south = 'no_slip'
+  flow_bc_north = 'no_slip'
+/
+&potential
+  pot_tol = 1.0e-12
+  mid_psi_zero = .true.
+  pot_bc_west = 'periodic'
+  pot_bc_east = 'periodic'
+  pot_bc_south = 'dirichlet'
+  pot_bc_north = 'dirichlet'
+/
+&concentration
+  bulk_con = 0.1
+  con_bc_west = 'periodic'
+  con_bc_east = 'periodic'
+  con_bc_south = 'dirichlet'
+  con_bc_north = 'dirichlet'
+/
+&eof_physical
+  use_eof_physical = .true.
+  visco_dim = 0.889e-6
+  diffusity = 2.0e-9
+  Dref = 2.0e-8
+  epi = 6.95e-10
+  epi_ref = 5.56e-9
+  Faraday_con = 96485.30
+  kb = 1.38e-23
+  Temperature = 298.0
+  e_charge = 1.602e-19
+  Lref = 1.0e-8
+  Uref = 120.0
+  Cref = 1.0
+  Ex_dim = -8000.0
+  dP_dim = 0.0
+  zeta_dim = -0.01
+/
