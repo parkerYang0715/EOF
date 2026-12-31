@@ -19,7 +19,7 @@ Open **MSYS2 UCRT64**, then:
 
 ```bash
 pacman -Syu
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc-fortran
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-fortran
 gfortran --version
 ```
 
