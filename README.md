@@ -52,6 +52,13 @@ gfortran -O3 -fopenmp src\common.f90 src\fluid_solver.f90 src\potential_solver.f
 
 Output: `<case>_step_XXXXXX.vtk` (open in ParaView).
 
+Check `src/` against legacy (builds + runs both, compares psi/u/v/con):
+
+```powershell
+python tools\compare_legacy.py            # 100 steps (--steps 10 = quicker)
+python tools\compare_legacy.py --steps 9000 --tol 1e-3
+```
+
 ## Cases
 
 Copy an example in `examples/`, edit, run. Change `Re`, `nx`, `ny` in
