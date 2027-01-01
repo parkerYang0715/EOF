@@ -44,6 +44,7 @@ def run(cmd, cwd):
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print("\n".join(r.stdout.splitlines()[-5:]))
     if r.returncode != 0:
+        print(r.stdout)  # full output: first error line names the cause
         sys.exit(f"command failed ({r.returncode}): {' '.join(map(str, cmd))}")
 
 
@@ -56,7 +57,9 @@ def build_and_run(gfortran, steps, cfg, work):
     order = ["nx", "ny", "pot_tol", "visco_dim", "diffusity", "Dref", "epi",
              "epi_ref", "Faraday_con", "kb", "Temperature", "e_charge",
              "Lref", "Uref", "Cref", "Ex_dim", "dP_dim", "zeta_dim"]
-    lines = [repr(steps)] + [repr(cfg[k]) for k in order]
+    # nx/ny are read as integers: "10.0" would abort the list-directed read
+    lines = [repr(steps)] + [str(int(cfg[k])) if k in ("nx", "ny")
+                             else repr(cfg[k]) for k in order]
     (legacy_dir / "input.dat").write_text("\n".join(lines) + "\n")
     exe = "legacy.exe" if sys.platform == "win32" else "legacy"
     run([gfortran, "-O2", "-fopenmp", str(ROOT / "EOF_legacy.f90"),
